@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>管理後台 — 雅竹居</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50: '#fdf8f0', 100: '#faefd9', 200: '#f5d9a3', 300: '#efc06a', 400: '#e8a33a', 500: '#d4881e', 600: '#b86e16', 700: '#925415', 800: '#764417', 900: '#623a17' }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    .fade-in { animation: fadeIn 0.3s ease; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    .row-cancel { transition: opacity 0.3s; }
+  </style>
+</head>
+<body class="bg-gray-100 min-h-screen font-sans">
+
+  <!-- Top Nav -->
+  <nav class="bg-white shadow-sm border-b border-gray-200">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">🍜</span>
+        <div>
+          <span class="font-bold text-gray-800">雅竹居</span>
+          <span class="ml-2 text-xs bg-brand-100 text-brand-700 px-2 py-0.5 rounded-full font-medium">管理後台</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="index.html" target="_blank" class="text-sm text-brand-600 hover:text-brand-800 font-medium">← 查看預約頁面</a>
+        <div class="w-8 h-8 bg-brand-600 rounded-full flex items-center justify-center text-white text-sm font-bold">王</div>
+      </div>
+    </div>
+  </nav>
+
+  <div class="max-w-6xl mx-auto px-4 py-8">
+
+    <!-- Date Tabs -->
+    <div class="flex items-center gap-2 mb-6 overflow-x-auto pb-1">
+      <button class="date-tab active flex-shrink-0 px-4 py-2 rounded-lg text-sm font-medium bg-brand-600 text-white" data-date="today">今天 5/7（三）</button>
+      <button class="date-tab flex-shrink-0 px-4 py-2 rounded-lg text-sm font-medium bg-white text-gray-600 hover:bg-gray-50" data-date="tomorrow">明天 5/8（四）</button>
+      <button class="date-tab flex-shrink-0 px-4 py-2 rounded-lg text-sm font-medium bg-white text-gray-600 hover:bg-gray-50" data-date="day3">5/9（五）</button>
+      <button class="date-tab flex-shrink-0 px-4 py-2 rounded-lg text-sm font-medium bg-white text-gray-600 hover:bg-gray-50" data-date="day4">5/10（六）</button>
+      <button class="date-tab flex-shrink-0 px-4 py-2 rounded-lg text-sm font-medium bg-white text-gray-600 hover:bg-gray-50" data-date="day5">5/11（日）</button>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+      <div class="bg-white rounded-xl p-5 shadow-sm">
+        <p class="text-xs text-gray-500 mb-1">今日預約</p>
+        <p class="text-3xl font-bold text-gray-800" id="statTotal">8</p>
+        <p class="text-xs text-gray-400 mt-1">共 <span id="statGuests">27</span> 位客人</p>
+      </div>
+      <div class="bg-white rounded-xl p-5 shadow-sm">
+        <p class="text-xs text-gray-500 mb-1">待確認</p>
+        <p class="text-3xl font-bold text-yellow-500" id="statPending">3</p>
+        <p class="text-xs text-gray-400 mt-1">需要回覆</p>
+      </div>
+      <div class="bg-white rounded-xl p-5 shadow-sm">
+        <p class="text-xs text-gray-500 mb-1">已確認</p>
+        <p class="text-3xl font-bold text-green-500" id="statConfirmed">4</p>
+        <p class="text-xs text-gray-400 mt-1">已安排座位</p>
+      </div>
+      <div class="bg-white rounded-xl p-5 shadow-sm">
+        <p class="text-xs text-gray-500 mb-1">座位使用率</p>
+        <p class="text-3xl font-bold text-brand-600" id="statRate">68%</p>
+        <p class="text-xs text-gray-400 mt-1">總座位 40 位</p>
+      </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="bg-white rounded-xl shadow-sm p-4 mb-4 flex flex-wrap items-center gap-3">
+      <span class="text-sm font-medium text-gray-700">篩選：</span>
+      <button class="filter-btn active px-3 py-1 rounded-lg text-sm bg-brand-600 text-white" data-filter="all">全部</button>
+      <button class="filter-btn px-3 py-1 rounded-lg text-sm bg-gray-100 text-gray-600 hover:bg-gray-200" data-filter="pending">待確認</button>
+      <button class="filter-btn px-3 py-1 rounded-lg text-sm bg-gray-100 text-gray-600 hover:bg-gray-200" data-filter="confirmed">已確認</button>
+      <button class="filter-btn px-3 py-1 rounded-lg text-sm bg-gray-100 text-gray-600 hover:bg-gray-200" data-filter="cancelled">已取消</button>
+      <div class="ml-auto">
+        <input type="text" placeholder="搜尋姓名或電話..." id="searchInput" class="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-brand-400 w-48">
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 border-b border-gray-200">
+          <tr>
+            <th class="text-left px-4 py-3 text-gray-600 font-medium">姓名</th>
+            <th class="text-left px-4 py-3 text-gray-600 font-medium hidden sm:table-cell">電話</th>
+            <th class="text-left px-4 py-3 text-gray-600 font-medium">時段</th>
+            <th class="text-center px-4 py-3 text-gray-600 font-medium">人數</th>
+            <th class="text-left px-4 py-3 text-gray-600 font-medium hidden md:table-cell">備註</th>
+            <th class="text-center px-4 py-3 text-gray-600 font-medium">狀態</th>
+            <th class="text-center px-4 py-3 text-gray-600 font-medium">操作</th>
+          </tr>
+        </thead>
+        <tbody id="reservationTable" class="divide-y divide-gray-100">
+        </tbody>
+      </table>
+      <div id="emptyState" class="hidden text-center py-16 text-gray-400">
+        <div class="text-4xl mb-3">📭</div>
+        <p class="text-sm">沒有符合條件的預約</p>
+      </div>
+    </div>
+
+    <!-- Time Slot Overview -->
+    <div class="mt-8 bg-white rounded-xl shadow-sm p-6">
+      <h3 class="font-semibold text-gray-800 mb-4">今日時段概覽</h3>
+      <div class="grid grid-cols-2 gap-6">
+        <div>
+          <p class="text-xs text-gray-500 font-medium mb-3">午餐時段</p>
+          <div class="space-y-2" id="lunchOverview"></div>
+        </div>
+        <div>
+          <p class="text-xs text-gray-500 font-medium mb-3">晚餐時段</p>
+          <div class="space-y-2" id="dinnerOverview"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    const reservations = [
+      { id: 1, name: '王大明', phone: '0912-345-678', time: '18:30', guests: 4, notes: '有一位素食者', status: 'pending', email: '' },
+      { id: 2, name: '李小華', phone: '0923-456-789', time: '12:00', guests: 2, notes: '', status: 'confirmed', email: 'li@email.com' },
+      { id: 3, name: '陳建國', phone: '0934-567-890', time: '19:30', guests: 6, notes: '慶生，請準備蠟燭', status: 'confirmed', email: '' },
+      { id: 4, name: '張美玲', phone: '0945-678-901', time: '13:00', guests: 3, notes: '', status: 'pending', email: 'zhang@email.com' },
+      { id: 5, name: '林志偉', phone: '0956-789-012', time: '20:00', guests: 5, notes: '需要嬰兒椅', status: 'confirmed', email: '' },
+      { id: 6, name: '黃淑芬', phone: '0967-890-123', time: '11:30', guests: 2, notes: '', status: 'confirmed', email: '' },
+      { id: 7, name: '吳俊宏', phone: '0978-901-234', time: '18:00', guests: 2, notes: '過敏：花生', status: 'pending', email: '' },
+      { id: 8, name: '鄭雅婷', phone: '0989-012-345', time: '20:30', guests: 3, notes: '', status: 'cancelled', email: '' },
+    ];
+
+    let currentFilter = 'all';
+    let currentSearch = '';
+
+    const statusConfig = {
+      pending:   { label: '待確認', cls: 'bg-yellow-100 text-yellow-700' },
+      confirmed: { label: '已確認', cls: 'bg-green-100 text-green-700' },
+      cancelled: { label: '已取消', cls: 'bg-red-100 text-red-600' },
+    };
+
+    function renderTable() {
+      const tbody = document.getElementById('reservationTable');
+      tbody.innerHTML = '';
+      const q = currentSearch.toLowerCase();
+
+      const filtered = reservations.filter(r => {
+        const matchFilter = currentFilter === 'all' || r.status === currentFilter;
+        const matchSearch = !q || r.name.includes(q) || r.phone.includes(q);
+        return matchFilter && matchSearch;
+      });
+
+      document.getElementById('emptyState').classList.toggle('hidden', filtered.length > 0);
+
+      filtered.sort((a, b) => a.time.localeCompare(b.time));
+
+      filtered.forEach(r => {
+        const s = statusConfig[r.status];
+        const tr = document.createElement('tr');
+        tr.id = `row-${r.id}`;
+        tr.className = 'hover:bg-gray-50 transition-colors fade-in';
+        if (r.status === 'cancelled') tr.classList.add('opacity-50');
+
+        const actionBtns = r.status === 'pending'
+          ? `<button onclick="confirm_res(${r.id})" class="bg-green-500 hover:bg-green-600 text-white px-3 py-1 rounded-lg text-xs font-medium mr-1">確認</button>
+             <button onclick="cancel_res(${r.id})" class="bg-gray-200 hover:bg-red-100 hover:text-red-600 text-gray-600 px-3 py-1 rounded-lg text-xs font-medium">取消</button>`
+          : r.status === 'confirmed'
+          ? `<button onclick="cancel_res(${r.id})" class="bg-gray-200 hover:bg-red-100 hover:text-red-600 text-gray-600 px-3 py-1 rounded-lg text-xs font-medium">取消</button>`
+          : `<span class="text-gray-400 text-xs">—</span>`;
+
+        tr.innerHTML = `
+          <td class="px-4 py-3">
+            <div class="font-medium text-gray-800">${r.name}</div>
+            <div class="text-xs text-gray-400 sm:hidden">${r.phone}</div>
+          </td>
+          <td class="px-4 py-3 text-gray-600 hidden sm:table-cell">${r.phone}</td>
+          <td class="px-4 py-3">
+            <span class="font-medium text-gray-800">${r.time}</span>
+          </td>
+          <td class="px-4 py-3 text-center">
+            <span class="bg-gray-100 text-gray-700 px-2 py-0.5 rounded-full text-xs font-medium">${r.guests} 位</span>
+          </td>
+          <td class="px-4 py-3 text-gray-500 hidden md:table-cell text-xs">${r.notes || '—'}</td>
+          <td class="px-4 py-3 text-center">
+            <span class="px-2.5 py-1 rounded-full text-xs font-medium ${s.cls}">${s.label}</span>
+          </td>
+          <td class="px-4 py-3 text-center whitespace-nowrap">${actionBtns}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      updateStats();
+    }
+
+    function confirm_res(id) {
+      const r = reservations.find(r => r.id === id);
+      if (!r) return;
+      r.status = 'confirmed';
+      renderTable();
+      showToast('✅ 預約已確認');
+    }
+
+    function cancel_res(id) {
+      const r = reservations.find(r => r.id === id);
+      if (!r) return;
+      if (!confirm(`確定要取消 ${r.name} 的預約嗎？`)) return;
+      r.status = 'cancelled';
+      renderTable();
+      showToast('❌ 預約已取消');
+    }
+
+    function updateStats() {
+      const total = reservations.length;
+      const pending = reservations.filter(r => r.status === 'pending').length;
+      const confirmed = reservations.filter(r => r.status === 'confirmed').length;
+      const totalGuests = reservations.filter(r => r.status !== 'cancelled').reduce((s, r) => s + r.guests, 0);
+      const rate = Math.round((totalGuests / 40) * 100);
+
+      document.getElementById('statTotal').textContent = total;
+      document.getElementById('statGuests').textContent = totalGuests;
+      document.getElementById('statPending').textContent = pending;
+      document.getElementById('statConfirmed').textContent = confirmed;
+      document.getElementById('statRate').textContent = Math.min(rate, 100) + '%';
+    }
+
+    function showToast(msg) {
+      const t = document.createElement('div');
+      t.className = 'fixed bottom-6 right-6 bg-gray-800 text-white px-5 py-3 rounded-xl shadow-lg text-sm fade-in z-50';
+      t.textContent = msg;
+      document.body.appendChild(t);
+      setTimeout(() => t.remove(), 2500);
+    }
+
+    // Filters
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.classList.remove('bg-brand-600', 'text-white');
+          b.classList.add('bg-gray-100', 'text-gray-600');
+        });
+        btn.classList.remove('bg-gray-100', 'text-gray-600');
+        btn.classList.add('bg-brand-600', 'text-white');
+        renderTable();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      currentSearch = e.target.value;
+      renderTable();
+    });
+
+    // Time slot overview
+    const lunchTimes = ['11:30', '12:00', '12:30', '13:00', '13:30', '14:00'];
+    const dinnerTimes = ['17:30', '18:00', '18:30', '19:00', '19:30', '20:00', '20:30'];
+
+    function renderOverview(times, containerId) {
+      const container = document.getElementById(containerId);
+      times.forEach(t => {
+        const count = reservations.filter(r => r.time === t && r.status !== 'cancelled').reduce((s, r) => s + r.guests, 0);
+        const pct = Math.min((count / 20) * 100, 100);
+        const colorClass = pct >= 90 ? 'bg-red-500' : pct >= 60 ? 'bg-yellow-400' : 'bg-green-400';
+        container.innerHTML += `
+          <div class="flex items-center gap-3">
+            <span class="text-xs text-gray-500 w-10 flex-shrink-0">${t}</span>
+            <div class="flex-1 bg-gray-100 rounded-full h-2">
+              <div class="${colorClass} h-2 rounded-full transition-all" style="width:${pct}%"></div>
+            </div>
+            <span class="text-xs text-gray-500 w-12 text-right">${count}/20 位</span>
+          </div>
+        `;
+      });
+    }
+
+    renderOverview(lunchTimes, 'lunchOverview');
+    renderOverview(dinnerTimes, 'dinnerOverview');
+    renderTable();
+  </script>
+</body>
+</html>
